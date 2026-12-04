@@ -31,11 +31,22 @@ function setActive(element) {
     }
 }
 
+function activateItem(element) {
+    if (!element) return;
+
+    if (element.getAttribute('data-nav-item') === 'palette') {
+        document.dispatchEvent(new CustomEvent('kali:open-palette'));
+        return;
+    }
+
+    setActive(element);
+}
+
 function handleNavClick(event) {
     const item = event.target.closest('.nav-item[data-nav-item]');
     if (!item || !dom.rightNav?.contains(item)) return;
 
-    setActive(item);
+    activateItem(item);
 }
 
 function handleNavKeydown(event) {
@@ -44,11 +55,11 @@ function handleNavKeydown(event) {
 
     if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        setActive(item);
+        activateItem(item);
     }
 }
 
-function toggleSidebar() {
+export function toggleSidebar() {
     if (!dom.sidebarShell || !dom.sidebarToggleBtn) return;
 
     const isCollapsed = dom.sidebarShell.classList.toggle('sidebar-collapsed');
@@ -73,9 +84,13 @@ function closeUserMenu() {
     dom.sidebarShell?.classList.remove('user-menu-open');
 }
 
+export function activateNavItem(name) {
+    const item = dom.rightNav?.querySelector(`[data-nav-item="${name}"]`);
+    if (item) activateItem(item);
+}
+
 export function goToChat() {
-    const chatItem = dom.rightNav?.querySelector('[data-nav-item="chat"]');
-    if (chatItem) setActive(chatItem);
+    activateNavItem('chat');
 }
 
 export function bindNavigation() {

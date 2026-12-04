@@ -96,4 +96,9 @@ export const dom = {
     avatarBtn: query('#avatarBtn'),
     avatarWrapper: query('.avatar-wrapper'),
     userMenu: query('#userMenu'),
+    paletteBackdrop: query('#paletteBackdrop'),
+    paletteInput: query('#paletteInput'),
+    paletteList: query('#paletteList'),
+    paletteEmpty: query('#paletteEmpty'),
+    paletteStatus: query('#paletteStatus'),
 };

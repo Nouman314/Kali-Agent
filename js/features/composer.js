@@ -110,6 +110,11 @@ function resetConversation() {
     resetChatSession();
 }
 
+export function startNewChat() {
+    resetConversation();
+    dom.inputBox?.focus();
+}
+
 function exportConversation() {
     const messages = [];
     dom.chatArea?.querySelectorAll('.chat-bubble').forEach((bubble) => {

@@ -22,6 +22,7 @@ Features
 * Message actions include retry, copy, edit, Like/Dislike feedback, and auto-collapsing "Show more" for long user messages.
 * Attach PDFs, DOCX, PPTX, and common image files from the composer
 * Notes library with folders, search, sorting, pinning, archiving, deletion, rich-text editing, local autosave, and Markdown/PDF/DOCX export
+* Quick Actions palette (Ctrl K, Ctrl /, or Alt K) to jump between views, summarize the active page, explain or fix the grammar of selected text, toggle web search, and start a new chat
 * Local Flask backend with CORS support
 
 ---
@@ -124,6 +125,7 @@ Usage
 * Open Coding to paste code, load a code file, or explicitly capture the current page. The first capture from a site asks for access to that site. Review the generated result before copying it; Coding never applies changes to a page or file. For visual-asset requests, Coding can preview a self-contained SVG response and export it as a PNG without running generated code.
 * Enter a message and submit it.
 * Open Notes to create and organize notes. Notes are saved in the browser's local extension storage.
+* Press Ctrl K (or Alt K) or use the Actions button in the navigation rail to open Quick Actions, then type to find a command. Page actions read the active tab and may ask for access to that site the first time.
 * Use the plus button to attach up to 5 files per message.
 * Choose a model: Gemini 4 Argon, Gemini 3.8 Flash, Gemini 3.6 Flash, or Gemini 3.1 Flash-Lite (default).
 * Toggle the Web button next to the model selector to search DuckDuckGo, follow live search progress and source links, and get answers with clickable citations.
@@ -208,6 +210,8 @@ The extension uses the following permissions:
 
 * storage for saving local data
 * sidePanel for rendering the chat interface
+* activeTab and scripting for reading the active page in Quick Actions and Code
+* optional host permissions for the sites where page actions run
 
 ---
 

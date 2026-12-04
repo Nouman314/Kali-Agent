@@ -326,3 +326,19 @@ export function bindGrammarInteractions() {
     if (dom.grammarResult) dom.grammarResult.hidden = true;
     updateCounter();
 }
+
+export function openGrammarWithText(text, { autoRun = false } = {}) {
+    if (!dom.grammarInput) return;
+
+    dom.grammarInput.value = text || '';
+    dom.grammarInput.dispatchEvent(new Event('input'));
+
+    if (dom.grammarResult) dom.grammarResult.hidden = true;
+    showGrammarError('');
+
+    if (autoRun) {
+        handleFixClick();
+    } else {
+        dom.grammarInput.focus();
+    }
+}

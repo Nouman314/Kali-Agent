@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="popup/popup-workspace.css">
     <link rel="stylesheet" href="popup/popup-notes.css">
     <link rel="stylesheet" href="popup/popup-coding.css">
+    <link rel="stylesheet" href="popup/popup-palette.css">
     <link rel="stylesheet" href="github.min.css">
     <script src="marked.min.js"></script>
     <script src="highlight.min.js"></script>
@@ -658,12 +659,12 @@
                 <span class="nav-label">Code</span>
             </div>
 
-            <!-- 6. Activity -->
-            <div class="nav-item" role="button" tabindex="0" data-nav-item="activity">
+            <!-- 6. Quick Actions -->
+            <div class="nav-item" role="button" tabindex="0" data-nav-item="palette" title="Quick actions (Ctrl K or Alt K)" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K Alt+K Control+/">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 12h4.5l1.5-6l3 12l1.5-6h4.5" />
+                    <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" />
                 </svg>
-                <span class="nav-label">Activity</span>
+                <span class="nav-label">Actions</span>
             </div>
 
             <!-- 7. Settings -->
@@ -715,6 +716,29 @@
                         <span>Sign out</span>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="palette-backdrop" id="paletteBackdrop" hidden>
+        <div class="palette" role="dialog" aria-modal="true" aria-label="Quick actions">
+            <div class="palette-search">
+                <svg class="palette-search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input class="palette-input" id="paletteInput" type="text" placeholder="Type a command or search…"
+                    autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true"
+                    aria-controls="paletteList" aria-autocomplete="list" aria-label="Search quick actions">
+                <kbd class="palette-kbd">Esc</kbd>
+            </div>
+            <p class="palette-status" id="paletteStatus" role="status" aria-live="polite" hidden></p>
+            <div class="palette-list" id="paletteList" role="listbox" aria-label="Quick actions"></div>
+            <div class="palette-empty" id="paletteEmpty" hidden>No matching actions</div>
+            <div class="palette-footer">
+                <span><kbd class="palette-kbd">↑</kbd><kbd class="palette-kbd">↓</kbd> navigate</span>
+                <span><kbd class="palette-kbd">↵</kbd> select</span>
+                <span><kbd class="palette-kbd">Esc</kbd> close</span>
             </div>
         </div>
     </div>

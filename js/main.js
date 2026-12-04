@@ -8,6 +8,7 @@ import { bindAgentsInteractions } from './features/agents.js';
 import { bindWorkspaceInteractions } from './features/workspace.js';
 import { bindNotesInteractions } from './features/notes.js';
 import { bindCodingInteractions } from './features/coding.js';
+import { bindPalette } from './features/palette.js';
 
 configureMarkdownRenderer();
 bindAttachmentTrayInteractions();
@@ -19,5 +20,6 @@ bindAgentsInteractions();
 bindWorkspaceInteractions();
 bindNotesInteractions();
 bindCodingInteractions();
+bindPalette();
 resetComposerHeight();
 restoreConversation();
