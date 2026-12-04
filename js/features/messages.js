@@ -4,6 +4,12 @@ import { sendChatRequest } from '../services/chatApi.js';
 import { clearAttachments, createAttachmentChip, buildUserBubbleText } from './attachments.js';
 import { state } from '../state.js';
 import { enhanceCodeBlocks } from '../utils/codeBlocks.js';
+import {
+    upsertActiveSession,
+    setActiveSessionId,
+    deriveTitle,
+    normalizeMessages,
+} from '../services/chatStore.js';
 
 let chatBound = false;
 const CHAT_STORAGE_KEY = 'kali_chat_history';
@@ -45,10 +51,16 @@ export function renderEmptyState() {
 
 function persistConversation() {
     try {
-        localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(trimConversation(state.messages)));
+        const messages = trimConversation(state.messages);
+        localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages));
+        upsertActiveSession(messages);
     } catch (error) {
         console.error('[Kali Agent] Failed to save chat history:', error);
     }
+}
+
+function setChatTitle(title) {
+    if (dom.chatHeaderTitle) dom.chatHeaderTitle.textContent = title || 'New Chat';
 }
 
 export function clearConversation() {
@@ -58,7 +70,28 @@ export function clearConversation() {
     } catch (error) {
         console.error('[Kali Agent] Failed to clear chat history:', error);
     }
+    setActiveSessionId(null);
+    setChatTitle('New Chat');
     renderEmptyState();
+}
+
+function renderConversationMessages() {
+    renderEmptyState();
+    state.userHasScrolledUp = false;
+    if (!state.messages.length) return;
+
+    state.messages.forEach((message, index) => {
+        const bubble = appendBubble(
+            message.text,
+            message.role,
+            true,
+            message.text,
+            message.rawText
+        );
+        bubble._wrapper.dataset.conversationIndex = String(index);
+    });
+
+    dom.chatArea.scrollTop = dom.chatArea.scrollHeight;
 }
 
 export function restoreConversation() {
@@ -66,47 +99,57 @@ export function restoreConversation() {
         const stored = localStorage.getItem(CHAT_STORAGE_KEY);
         if (!stored) {
             state.messages = [];
+            setActiveSessionId(null);
+            setChatTitle('New Chat');
             renderEmptyState();
             return;
         }
 
         const parsed = JSON.parse(stored);
-        if (!Array.isArray(parsed)) throw new TypeError('Saved chat history must be an array');
-        state.messages = parsed.filter((message) =>
-            message &&
-            ['user', 'ai'].includes(message.role) &&
-            typeof message.text === 'string'
-        ).map((message) => ({
-            role: message.role,
-            text: message.text,
-            rawText: typeof message.rawText === 'string' ? message.rawText : message.text,
-            contextText: typeof message.contextText === 'string' ? message.contextText : message.text,
-        }));
-
-        if (state.messages.length !== parsed.length) {
+        const messages = normalizeMessages(parsed);
+        if (messages.length !== parsed.length) {
             console.warn('[Kali Agent] Invalid entries in saved chat history were skipped.');
         }
 
+        state.messages = messages;
+
         if (!state.messages.length) {
+            setActiveSessionId(null);
+            setChatTitle('New Chat');
             renderEmptyState();
             return;
         }
 
-        state.messages.forEach((message, index) => {
-            const bubble = appendBubble(
-                message.text,
-                message.role,
-                true,
-                message.text,
-                message.rawText
-            );
-            bubble._wrapper.dataset.conversationIndex = String(index);
-        });
+        setChatTitle(deriveTitle(state.messages));
+        renderConversationMessages();
+        upsertActiveSession(state.messages);
     } catch (error) {
         console.error('[Kali Agent] Failed to restore chat history:', error);
         state.messages = [];
+        setActiveSessionId(null);
+        setChatTitle('New Chat');
         renderEmptyState();
     }
+}
+
+export function loadConversation(messages, { id = null, title = '' } = {}) {
+    const normalized = normalizeMessages(messages);
+    state.messages = normalized;
+
+    if (!normalized.length) {
+        clearConversation();
+        return;
+    }
+
+    try {
+        localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(normalized));
+    } catch (error) {
+        console.error('[Kali Agent] Failed to save chat history:', error);
+    }
+
+    setActiveSessionId(id);
+    setChatTitle(title || deriveTitle(normalized));
+    renderConversationMessages();
 }
 
 export function hideEmptyState() {

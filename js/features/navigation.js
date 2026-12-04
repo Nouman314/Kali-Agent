@@ -9,6 +9,7 @@ const VIEW_MAP = {
     notes: dom.notesView,
     workspace: dom.workspaceView,
     page: dom.pageView,
+    history: dom.historyView,
 };
 
 function showView(name) {

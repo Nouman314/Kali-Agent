@@ -9,6 +9,7 @@ import { bindWorkspaceInteractions } from './features/workspace.js';
 import { bindNotesInteractions } from './features/notes.js';
 import { bindCodingInteractions } from './features/coding.js';
 import { bindPageAssistant } from './features/pageassistant.js';
+import { bindHistory } from './features/history.js';
 import { bindPalette } from './features/palette.js';
 
 configureMarkdownRenderer();
@@ -22,6 +23,7 @@ bindWorkspaceInteractions();
 bindNotesInteractions();
 bindCodingInteractions();
 bindPageAssistant();
+bindHistory();
 bindPalette();
 resetComposerHeight();
 restoreConversation();

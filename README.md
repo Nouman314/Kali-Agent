@@ -22,6 +22,7 @@ Features
 * Message actions include retry, copy, edit, Like/Dislike feedback, and auto-collapsing "Show more" for long user messages.
 * Attach PDFs, DOCX, PPTX, and common image files from the composer
 * Notes library with folders, search, sorting, pinning, archiving, deletion, rich-text editing, local autosave, and Markdown/PDF/DOCX export
+* Chat History with saved conversations, search, resume, and delete
 * Page Assistant that reads the active tab, summarizes it, extracts key points, explains it simply, and answers questions grounded in that page
 * Quick Actions palette (Ctrl K, Ctrl /, or Alt K) to jump between views, summarize the active page, explain or fix the grammar of selected text, toggle web search, and start a new chat
 * Local Flask backend with CORS support
@@ -38,8 +39,14 @@ Project Structure
 │   ├── popup-base.css
 │   ├── popup-chat.css
 │   ├── popup-input.css
+│   ├── popup-views.css
+│   ├── popup-agents.css
+│   ├── popup-workspace.css
+│   ├── popup-notes.css
 │   ├── popup-coding.css
-│   └── popup-notes.css
+│   ├── popup-page.css
+│   ├── popup-history.css
+│   └── popup-palette.css
 ├── server.py
 ├── requirements.txt
 ├── icons/
@@ -53,14 +60,23 @@ Project Structure
 │   ├── state.js
 │   ├── dom.js
 │   ├── services/
-│   │   └── chatApi.js
+│   │   ├── chatApi.js
+│   │   └── chatStore.js
+│   ├── utils/
+│   │   ├── codeBlocks.js
+│   │   └── pageCapture.js
 │   └── features/
 │       ├── attachments.js
 │       ├── coding.js
 │       ├── composer.js
-│       ├── notes.js
+│       ├── grammar.js
+│       ├── history.js
 │       ├── messages.js
-│       └── navigation.js
+│       ├── navigation.js
+│       ├── notes.js
+│       ├── pageassistant.js
+│       ├── palette.js
+│       └── workspace.js
 └── README.md
 
 ---
@@ -126,6 +142,7 @@ Usage
 * Open Coding to paste code, load a code file, or explicitly capture the current page. The first capture from a site asks for access to that site. Review the generated result before copying it; Coding never applies changes to a page or file. For visual-asset requests, Coding can preview a self-contained SVG response and export it as a PNG without running generated code.
 * Enter a message and submit it.
 * Open Notes to create and organize notes. Notes are saved in the browser's local extension storage.
+* Open History to browse past conversations, search them, resume one, or delete one. History is stored locally in the extension.
 * Open Page to read the current tab. Kali loads the page, summarizes it automatically, and lets you switch between Summary, Key points, and Explain simply or ask follow-up questions about that page.
 * Press Ctrl K (or Alt K) or use the Actions button in the navigation rail to open Quick Actions, then type to find a command. Page actions read the active tab and may ask for access to that site the first time.
 * Use the plus button to attach up to 5 files per message.
