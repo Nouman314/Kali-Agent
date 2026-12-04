@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="popup/popup-workspace.css">
     <link rel="stylesheet" href="popup/popup-notes.css">
     <link rel="stylesheet" href="popup/popup-coding.css">
+    <link rel="stylesheet" href="popup/popup-page.css">
     <link rel="stylesheet" href="popup/popup-palette.css">
     <link rel="stylesheet" href="github.min.css">
     <script src="marked.min.js"></script>
@@ -239,6 +240,96 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="page-view" id="pageView" hidden>
+                <div class="page-header">
+                    <div class="page-header-text">
+                        <h2>Page Assistant</h2>
+                        <p class="page-subtitle">Summarize the page you're on and ask questions about it.</p>
+                    </div>
+                    <button class="icon-btn page-refresh-btn" id="pageRefreshBtn" type="button"
+                        aria-label="Read current page" title="Read current page" data-tooltip="Read current page">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                            <polyline points="21 3 21 9 15 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="page-scroll" id="pageScroll">
+                    <div class="page-card" id="pageCard">
+                        <div class="page-card-icon" id="pageCardIcon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M3 12h18"></path>
+                                <path d="M12 3a14.5 14.5 0 0 1 0 18a14.5 14.5 0 0 1 0-18z"></path>
+                            </svg>
+                        </div>
+                        <div class="page-card-text">
+                            <div class="page-card-title" id="pageTitle">No page loaded</div>
+                            <div class="page-card-url" id="pageUrl">Open a page, then let Kali read it.</div>
+                        </div>
+                        <button class="page-read-btn" id="pageReadBtn" type="button">Read page</button>
+                    </div>
+
+                    <div class="page-status" id="pageStatus" role="status" aria-live="polite" hidden></div>
+
+                    <div class="page-chips" id="pageChips" hidden>
+                        <button class="page-chip" type="button" data-page-mode="summary">Summarize</button>
+                        <button class="page-chip" type="button" data-page-mode="keypoints">Key points</button>
+                        <button class="page-chip" type="button" data-page-mode="explain">Explain simply</button>
+                    </div>
+
+                    <div class="page-answer" id="pageAnswer" hidden>
+                        <div class="page-answer-header">
+                            <span class="page-answer-title" id="pageAnswerTitle">Summary</span>
+                            <button class="icon-btn page-copy-btn" id="pageCopyBtn" type="button"
+                                aria-label="Copy answer" title="Copy answer" data-tooltip="Copy">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="2.5" ry="2.5"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="page-answer-body chat-bubble chat-bubble--ai" id="pageAnswerBody"></div>
+                    </div>
+
+                    <div class="page-empty" id="pageEmpty">
+                        <div class="page-empty-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <path d="M14 2v6h6"></path>
+                                <path d="m9 15 1.2-2.8L13 11l-2.8-1.2L9 7l-1.2 2.8L5 11l2.8 1.2L9 15z"></path>
+                            </svg>
+                        </div>
+                        <p class="page-empty-title">Read the page you're on</p>
+                        <p class="page-empty-text">Kali can summarize it, pull out key points, or answer
+                            questions using only that page.</p>
+                    </div>
+                </div>
+
+                <form class="page-ask" id="pageAskForm">
+                    <label class="sr-only" for="pageAskInput">Ask about this page</label>
+                    <textarea class="page-ask-input" id="pageAskInput" rows="1"
+                        placeholder="Ask about this page…" spellcheck="false"></textarea>
+                    <button class="send-btn page-ask-btn" id="pageAskBtn" type="submit" aria-label="Ask about this page"
+                        disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                            style="width: 18px !important; height: 18px !important;">
+                            <line x1="12" y1="19" x2="12" y2="5"></line>
+                            <polyline points="5 12 12 5 19 12"></polyline>
+                        </svg>
+                    </button>
+                </form>
             </div>
 
             <div class="grammar-view" id="grammarView" hidden>
@@ -659,7 +750,17 @@
                 <span class="nav-label">Code</span>
             </div>
 
-            <!-- 6. Quick Actions -->
+            <!-- 6. Page Assistant -->
+            <div class="nav-item" role="button" tabindex="0" data-nav-item="page">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <path d="M14 2v6h6"></path>
+                    <path d="m9 15 1.2-2.8L13 11l-2.8-1.2L9 7l-1.2 2.8L5 11l2.8 1.2L9 15z"></path>
+                </svg>
+                <span class="nav-label">Page</span>
+            </div>
+
+            <!-- 7. Quick Actions -->
             <div class="nav-item" role="button" tabindex="0" data-nav-item="palette" title="Quick actions (Ctrl K or Alt K)" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K Alt+K Control+/">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" />
@@ -667,7 +768,7 @@
                 <span class="nav-label">Actions</span>
             </div>
 
-            <!-- 7. Settings -->
+            <!-- 8. Settings -->
             <div class="nav-item" role="button" tabindex="0" data-nav-item="settings">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />

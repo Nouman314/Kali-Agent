@@ -7,6 +7,7 @@ export const CONFIG = {
         GRAMMAR: 'http://localhost:5000/grammar-fix',
         WORKSPACE_CHAT: 'http://localhost:5000/workspace-chat',
         WORKSPACE_RESET: 'http://localhost:5000/workspace-reset',
+        PAGE_ASSISTANT: 'http://localhost:5000/page-assistant',
     },
     MODELS: {
         DEFAULT: 'gemini-3.1-flash-lite',

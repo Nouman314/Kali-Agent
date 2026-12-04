@@ -15,6 +15,7 @@ const ICONS = {
     notes: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>',
     workspace: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20M10 4v4M6 12h4M6 16h6"/></svg>',
     code: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m14 4-4 16"/></svg>',
+    page: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 1.2-2.8L13 11l-2.8-1.2L9 7l-1.2 2.8L5 11l2.8 1.2L9 15z"/></svg>',
     sparkle: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3z"/><path d="m19 14 1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14z"/></svg>',
     quote: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h3v2a3 3 0 0 1-3 3"/><path d="M20 7h-4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h3v2a3 3 0 0 1-3 3"/></svg>',
     wand: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 21 9-9"/><path d="m14 4 1 2.5L17.5 8 15 9.5 14 12l-1-2.5L10.5 8 13 6.5 14 4z"/><path d="m19 12 .7 1.8 1.8.7-1.8.7L19 17l-.7-1.8-1.8-.7 1.8-.7L19 12z"/></svg>',
@@ -23,8 +24,6 @@ const ICONS = {
     sidebar: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="m14 10-2 2 2 2"/></svg>',
     cursor: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 3 14 7-6 1.5L10 18 5 3z"/></svg>',
 };
-
-const GROUP_ORDER = ['Navigate', 'Page', 'Actions'];
 
 let paletteBound = false;
 let activeIndex = 0;
@@ -82,8 +81,17 @@ function getActions() {
             run: () => activateNavItem('coding'),
         },
         {
+            id: 'nav-page',
+            group: 'Navigate',
+            label: 'Open Page Assistant',
+            description: 'Summarize or ask about the current tab',
+            icon: ICONS.page,
+            keywords: 'page assistant summarize tab article ask',
+            run: () => activateNavItem('page'),
+        },
+        {
             id: 'page-summarize',
-            group: 'Page',
+            group: 'Page Assistant',
             label: 'Summarize this page',
             description: 'TL;DR and key points from the active tab',
             icon: ICONS.sparkle,
@@ -101,7 +109,7 @@ function getActions() {
         },
         {
             id: 'page-explain',
-            group: 'Page',
+            group: 'Page Assistant',
             label: 'Explain selected text',
             description: 'Select text on the page first',
             icon: ICONS.quote,
@@ -117,7 +125,7 @@ function getActions() {
         },
         {
             id: 'page-grammar',
-            group: 'Page',
+            group: 'Page Assistant',
             label: 'Fix grammar of selection',
             description: 'Select text on the page first',
             icon: ICONS.wand,

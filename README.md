@@ -22,6 +22,7 @@ Features
 * Message actions include retry, copy, edit, Like/Dislike feedback, and auto-collapsing "Show more" for long user messages.
 * Attach PDFs, DOCX, PPTX, and common image files from the composer
 * Notes library with folders, search, sorting, pinning, archiving, deletion, rich-text editing, local autosave, and Markdown/PDF/DOCX export
+* Page Assistant that reads the active tab, summarizes it, extracts key points, explains it simply, and answers questions grounded in that page
 * Quick Actions palette (Ctrl K, Ctrl /, or Alt K) to jump between views, summarize the active page, explain or fix the grammar of selected text, toggle web search, and start a new chat
 * Local Flask backend with CORS support
 
@@ -125,6 +126,7 @@ Usage
 * Open Coding to paste code, load a code file, or explicitly capture the current page. The first capture from a site asks for access to that site. Review the generated result before copying it; Coding never applies changes to a page or file. For visual-asset requests, Coding can preview a self-contained SVG response and export it as a PNG without running generated code.
 * Enter a message and submit it.
 * Open Notes to create and organize notes. Notes are saved in the browser's local extension storage.
+* Open Page to read the current tab. Kali loads the page, summarizes it automatically, and lets you switch between Summary, Key points, and Explain simply or ask follow-up questions about that page.
 * Press Ctrl K (or Alt K) or use the Actions button in the navigation rail to open Quick Actions, then type to find a command. Page actions read the active tab and may ask for access to that site the first time.
 * Use the plus button to attach up to 5 files per message.
 * Choose a model: Gemini 4 Argon, Gemini 3.8 Flash, Gemini 3.6 Flash, or Gemini 3.1 Flash-Lite (default).
@@ -182,6 +184,25 @@ POST /summarize
 
 Summarizes note text without using or changing the Chat tab's conversation history.
 Accepts JSON with `text` and an optional `model`, and returns a `reply`.
+
+---
+
+POST /page-assistant
+
+Summarizes, explains, or answers questions about a web page without using or changing the Chat or Workspace histories.
+
+Request:
+
+{
+  "text": "Visible page text",
+  "title": "Page title",
+  "url": "https://example.com/article",
+  "mode": "summary",
+  "question": "",
+  "model": "gemini-3.1-flash-lite"
+}
+
+`mode` is one of `summary`, `keypoints`, `explain`, or `question`. Send a non-empty `question` when `mode` is `question`. Page text is capped at 20,000 characters. The response is `{ "reply": "..." }`.
 
 ---
 

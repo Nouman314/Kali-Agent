@@ -156,6 +156,22 @@ export async function resetChatSession() {
     }
 }
 
+export async function sendPageAssistantRequest({ text, title, url, mode, question, model, signal }) {
+    const response = await fetch(CONFIG.ENDPOINTS.PAGE_ASSISTANT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, title, url, mode, question, model }),
+        signal,
+    });
+
+    const data = await readJsonResponse(response);
+    return {
+        response,
+        data,
+        ok: response.ok && !data.error,
+    };
+}
+
 export async function sendGrammarFixRequest({ text, signal }) {
     const response = await fetch(CONFIG.ENDPOINTS.GRAMMAR, {
         method: 'POST',

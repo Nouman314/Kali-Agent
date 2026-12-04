@@ -8,6 +8,7 @@ const VIEW_MAP = {
     grammar: dom.grammarView,
     notes: dom.notesView,
     workspace: dom.workspaceView,
+    page: dom.pageView,
 };
 
 function showView(name) {
@@ -28,6 +29,7 @@ function setActive(element) {
     const navKey = element.getAttribute('data-nav-item');
     if (VIEW_MAP[navKey]) {
         showView(navKey);
+        document.dispatchEvent(new CustomEvent('kali:view-changed', { detail: { view: navKey } }));
     }
 }
 
