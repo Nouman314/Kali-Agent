@@ -89,6 +89,18 @@ function renderConversationMessages() {
             message.rawText
         );
         bubble._wrapper.dataset.conversationIndex = String(index);
+
+        if (message.role !== 'ai') return;
+
+        if (message.webSearch) {
+            bubble.classList.add('chat-bubble--search');
+        }
+
+        const hasSources = Array.isArray(message.sources) && message.sources.length > 0;
+        const hasImages = Array.isArray(message.images) && message.images.length > 0;
+        if (hasSources || hasImages || message.imageSearchError) {
+            renderSearchSources(bubble, message.sources, message.images, message.imageSearchError);
+        }
     });
 
     dom.chatArea.scrollTop = dom.chatArea.scrollHeight;
@@ -955,7 +967,16 @@ export async function processAiResponse({ text, attachments = [] }) {
                     ? data.history_message
                     : text.trim() || userDisplayText,
             },
-            { role: 'ai', text: data.reply || '', rawText: data.reply || '', contextText: data.reply || '' }
+            {
+                role: 'ai',
+                text: data.reply || '',
+                rawText: data.reply || '',
+                contextText: data.reply || '',
+                sources: Array.isArray(data.sources) ? data.sources : [],
+                images: Array.isArray(data.images) ? data.images : [],
+                imageSearchError: typeof data.image_search_error === 'string' ? data.image_search_error : '',
+                webSearch: useWebSearch,
+            }
         );
         if (userWrapper?.classList.contains('message-wrapper--user')) {
             userWrapper.dataset.conversationIndex = String(conversationIndex);

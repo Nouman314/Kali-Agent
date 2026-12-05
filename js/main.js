@@ -11,6 +11,7 @@ import { bindCodingInteractions } from './features/coding.js';
 import { bindPageAssistant } from './features/pageassistant.js';
 import { bindHistory } from './features/history.js';
 import { bindPalette } from './features/palette.js';
+import { bindExternalLinkHandling } from './utils/externalLinks.js';
 
 configureMarkdownRenderer();
 bindAttachmentTrayInteractions();
@@ -25,5 +26,6 @@ bindCodingInteractions();
 bindPageAssistant();
 bindHistory();
 bindPalette();
+bindExternalLinkHandling();
 resetComposerHeight();
 restoreConversation();

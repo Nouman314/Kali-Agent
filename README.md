@@ -147,7 +147,7 @@ Usage
 * Press Ctrl K (or Alt K) or use the Actions button in the navigation rail to open Quick Actions, then type to find a command. Page actions read the active tab and may ask for access to that site the first time.
 * Use the plus button to attach up to 5 files per message.
 * Choose a model: Gemini 4 Argon, Gemini 3.8 Flash, Gemini 3.6 Flash, or Gemini 3.1 Flash-Lite (default).
-* Toggle the Web button next to the model selector to search DuckDuckGo, follow live search progress and source links, and get answers with clickable citations.
+* Toggle the Web button next to the model selector to search DuckDuckGo, follow live search progress and source links, and get answers with clickable citations. Sources and image previews are saved with the conversation, so they come back when you reopen the side panel or resume the chat from History. Source, image, and inline links always open in a normal browser tab instead of replacing the extension UI.
 * Use message actions to retry, edit, copy, or provide feedback.
 
 ---

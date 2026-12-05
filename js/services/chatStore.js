@@ -10,6 +10,10 @@ const SESSIONS_KEY = 'kali_chat_sessions';
 const ACTIVE_KEY = 'kali_chat_active_session';
 const MAX_SESSIONS = 30;
 const MAX_MESSAGES_PER_SESSION = 100;
+const MAX_SOURCES = 8;
+const MAX_IMAGES = 8;
+const MAX_SOURCE_TEXT = 300;
+const MAX_SOURCE_URL = 2000;
 
 function readSessions() {
     try {
@@ -18,6 +22,35 @@ function readSessions() {
     } catch {
         return [];
     }
+}
+
+function normalizeSources(sources) {
+    if (!Array.isArray(sources)) return [];
+
+    return sources
+        .filter((source) => source && typeof source === 'object')
+        .map((source) => ({
+            title: typeof source.title === 'string' ? source.title.slice(0, MAX_SOURCE_TEXT) : '',
+            link: typeof source.link === 'string' ? source.link.slice(0, MAX_SOURCE_URL) : '',
+            snippet: typeof source.snippet === 'string' ? source.snippet.slice(0, MAX_SOURCE_TEXT) : '',
+        }))
+        .filter((source) => source.link)
+        .slice(0, MAX_SOURCES);
+}
+
+function normalizeImages(images) {
+    if (!Array.isArray(images)) return [];
+
+    return images
+        .filter((image) => image && typeof image === 'object')
+        .map((image) => ({
+            title: typeof image.title === 'string' ? image.title.slice(0, MAX_SOURCE_TEXT) : '',
+            link: typeof image.link === 'string' ? image.link.slice(0, MAX_SOURCE_URL) : '',
+            image: typeof image.image === 'string' ? image.image.slice(0, MAX_SOURCE_URL) : '',
+            source: typeof image.source === 'string' ? image.source.slice(0, MAX_SOURCE_TEXT) : '',
+        }))
+        .filter((image) => image.image)
+        .slice(0, MAX_IMAGES);
 }
 
 export function normalizeMessages(messages) {
@@ -34,6 +67,12 @@ export function normalizeMessages(messages) {
             text: message.text,
             rawText: typeof message.rawText === 'string' ? message.rawText : message.text,
             contextText: typeof message.contextText === 'string' ? message.contextText : message.text,
+            sources: normalizeSources(message.sources),
+            images: normalizeImages(message.images),
+            imageSearchError: typeof message.imageSearchError === 'string'
+                ? message.imageSearchError.slice(0, MAX_SOURCE_TEXT)
+                : '',
+            webSearch: Boolean(message.webSearch),
         }))
         .slice(-MAX_MESSAGES_PER_SESSION);
 }
