@@ -191,16 +191,23 @@
                     </div>
                 </div>
 
-                <div class="history-confirm" id="historyConfirm" hidden role="dialog" aria-modal="true"
-                    aria-labelledby="historyConfirmTitle">
-                    <div class="history-confirm-card">
-                        <p class="history-confirm-title" id="historyConfirmTitle">Delete this conversation?</p>
-                        <p class="history-confirm-text" id="historyConfirmText">It will be removed from this device.</p>
+                <div class="history-confirm" id="historyConfirm" hidden>
+                    <section class="history-confirm-card" role="alertdialog" aria-modal="true"
+                        aria-labelledby="historyConfirmTitle" aria-describedby="historyConfirmText">
+                        <span class="history-confirm-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M12 8v4m0 4h.01"></path>
+                            </svg>
+                        </span>
+                        <h2 id="historyConfirmTitle">Delete this conversation?</h2>
+                        <p id="historyConfirmText">It will be permanently deleted. This can't be undone.</p>
                         <div class="history-confirm-actions">
                             <button class="history-confirm-cancel" id="historyConfirmCancel" type="button">Cancel</button>
-                            <button class="history-confirm-delete" id="historyConfirmDelete" type="button">Delete</button>
+                            <button class="history-confirm-delete" id="historyConfirmDelete" type="button">Delete chat</button>
                         </div>
-                    </div>
+                    </section>
                 </div>
             </div>
 
@@ -774,17 +781,7 @@
                 <span class="nav-label">Chat</span>
             </div>
 
-            <!-- 2. History -->
-            <div class="nav-item" role="button" tabindex="0" data-nav-item="history">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-                    <path d="M3 3v5h5"></path>
-                    <path d="M12 7v5l4 2"></path>
-                </svg>
-                <span class="nav-label">History</span>
-            </div>
-
-            <!-- 3. Grammar -->
+            <!-- 2. Grammar -->
             <div class="nav-item" role="button" tabindex="0" data-nav-item="grammar">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 22px !important; height: 22px !important; display: block;">
                     <path d="M6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
@@ -796,7 +793,7 @@
                 <span class="nav-label">Grammar</span>
             </div>
 
-            <!-- 4. Notes -->
+            <!-- 3. Notes -->
             <div class="nav-item" role="button" tabindex="0" data-nav-item="notes">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -805,7 +802,7 @@
                 <span class="nav-label">Notes</span>
             </div>
 
-            <!-- 5. Workspace -->
+            <!-- 4. Workspace -->
             <div class="nav-item" role="button" tabindex="0" data-nav-item="workspace">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="2" y="4" width="20" height="16" rx="2"></rect>
@@ -817,7 +814,7 @@
                 <span class="nav-label">Workspace</span>
             </div>
 
-            <!-- 6. Coding -->
+            <!-- 5. Coding -->
             <div class="nav-item" role="button" tabindex="0" data-nav-item="coding">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m8 7-5 5 5 5"></path>
@@ -827,7 +824,7 @@
                 <span class="nav-label">Code</span>
             </div>
 
-            <!-- 7. Page Assistant -->
+            <!-- 6. Page Assistant -->
             <div class="nav-item" role="button" tabindex="0" data-nav-item="page">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -837,7 +834,7 @@
                 <span class="nav-label">Page</span>
             </div>
 
-            <!-- 8. Quick Actions -->
+            <!-- 7. Quick Actions -->
             <div class="nav-item" role="button" tabindex="0" data-nav-item="palette" title="Quick actions (Ctrl K or Alt K)" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K Alt+K Control+/">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" />
@@ -845,7 +842,7 @@
                 <span class="nav-label">Actions</span>
             </div>
 
-            <!-- 9. Settings -->
+            <!-- 8. Settings -->
             <div class="nav-item" role="button" tabindex="0" data-nav-item="settings">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />

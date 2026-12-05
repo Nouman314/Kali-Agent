@@ -10,11 +10,12 @@ import { startNewChat } from './composer.js';
 import { activateNavItem } from './navigation.js';
 import { state } from '../state.js';
 
-const DELETE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>';
+const DELETE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-.8 14H5.8L5 6m4 4v6m6-6v6"></path></svg>';
 const CHAT_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9a9 9 0 0 1-9 9a9 9 0 0 1-2.5-.35L4 21l1.35-5.5A9 9 0 0 1 12 3z"></path></svg>';
 
 let historyBound = false;
 let pendingDelete = null;
+let deleteTrigger = null;
 let searchQuery = '';
 
 function relativeTime(timestamp) {
@@ -144,7 +145,7 @@ function buildSessionItem(session, activeId) {
     deleteBtn.innerHTML = DELETE_ICON;
     deleteBtn.addEventListener('click', (event) => {
         event.stopPropagation();
-        openDeleteConfirm(session);
+        openDeleteConfirm(session, deleteBtn);
     });
 
     actions.appendChild(deleteBtn);
@@ -206,19 +207,27 @@ function openSession(id) {
     dom.inputBox?.focus();
 }
 
-function openDeleteConfirm(session) {
+function openDeleteConfirm(session, trigger = null) {
     pendingDelete = session;
+    deleteTrigger = trigger;
 
     if (dom.historyConfirmText) {
-        dom.historyConfirmText.textContent = `“${session.title}” will be removed from this device. This cannot be undone.`;
+        dom.historyConfirmText.textContent = `“${session.title}” will be permanently deleted. This can't be undone.`;
     }
     if (dom.historyConfirm) dom.historyConfirm.hidden = false;
-    dom.historyConfirmDelete?.focus();
+    dom.historyConfirmCancel?.focus();
 }
 
-function closeDeleteConfirm() {
+function closeDeleteConfirm(returnFocus = true) {
+    const trigger = deleteTrigger;
+
     pendingDelete = null;
+    deleteTrigger = null;
     if (dom.historyConfirm) dom.historyConfirm.hidden = true;
+
+    if (returnFocus && trigger?.isConnected) {
+        trigger.focus();
+    }
 }
 
 function confirmDelete() {
@@ -228,7 +237,7 @@ function confirmDelete() {
     const wasActive = getActiveSessionId() === session.id;
 
     removeSession(session.id);
-    closeDeleteConfirm();
+    closeDeleteConfirm(false);
 
     if (wasActive) {
         stopActiveResponse();
@@ -267,10 +276,27 @@ function handleViewChanged(event) {
 }
 
 function handleConfirmKeydown(event) {
-    if (event.key !== 'Escape' || dom.historyConfirm?.hidden !== false) return;
+    if (dom.historyConfirm?.hidden !== false) return;
 
-    event.preventDefault();
-    closeDeleteConfirm();
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        closeDeleteConfirm();
+        return;
+    }
+
+    if (event.key !== 'Tab') return;
+
+    const buttons = [dom.historyConfirmCancel, dom.historyConfirmDelete].filter(Boolean);
+    if (!buttons.length) return;
+
+    const currentIndex = buttons.indexOf(document.activeElement);
+    if (event.shiftKey && currentIndex <= 0) {
+        event.preventDefault();
+        buttons[buttons.length - 1].focus();
+    } else if (!event.shiftKey && currentIndex === buttons.length - 1) {
+        event.preventDefault();
+        buttons[0].focus();
+    }
 }
 
 export function bindHistory() {
@@ -280,7 +306,7 @@ export function bindHistory() {
     dom.historyNewBtn?.addEventListener('click', handleNewChat);
     dom.historySearchInput?.addEventListener('input', handleSearchInput);
     dom.historySearchClear?.addEventListener('click', clearSearch);
-    dom.historyConfirmCancel?.addEventListener('click', closeDeleteConfirm);
+    dom.historyConfirmCancel?.addEventListener('click', () => closeDeleteConfirm());
     dom.historyConfirmDelete?.addEventListener('click', confirmDelete);
     dom.historyConfirm?.addEventListener('click', (event) => {
         if (event.target === dom.historyConfirm) closeDeleteConfirm();

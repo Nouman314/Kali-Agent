@@ -92,6 +92,21 @@ export function activateNavItem(name) {
     if (item) activateItem(item);
 }
 
+/**
+ * Shows a view that has no navigation-rail item of its own, such as History.
+ * Keeps all views mutually exclusive and clears the rail selection.
+ */
+export function openView(name) {
+    if (!VIEW_MAP[name]) return;
+
+    showView(name);
+    dom.rightNav?.querySelectorAll('.nav-item[data-nav-item]').forEach((item) => {
+        item.classList.remove('active');
+    });
+
+    document.dispatchEvent(new CustomEvent('kali:view-changed', { detail: { view: name } }));
+}
+
 export function goToChat() {
     activateNavItem('chat');
 }

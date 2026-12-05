@@ -142,7 +142,7 @@ Usage
 * Open Coding to paste code, load a code file, or explicitly capture the current page. The first capture from a site asks for access to that site. Review the generated result before copying it; Coding never applies changes to a page or file. For visual-asset requests, Coding can preview a self-contained SVG response and export it as a PNG without running generated code.
 * Enter a message and submit it.
 * Open Notes to create and organize notes. Notes are saved in the browser's local extension storage.
-* Open History to browse past conversations, search them, resume one, or delete one. History is stored locally in the extension.
+* Open Actions (Ctrl K or Alt K) and choose Chat History to browse past conversations, search them, resume one, or delete one. History is stored locally in the extension.
 * Open Page to read the current tab. Kali loads the page, summarizes it automatically, and lets you switch between Summary, Key points, and Explain simply or ask follow-up questions about that page.
 * Press Ctrl K (or Alt K) or use the Actions button in the navigation rail to open Quick Actions, then type to find a command. Page actions read the active tab and may ask for access to that site the first time.
 * Use the plus button to attach up to 5 files per message.

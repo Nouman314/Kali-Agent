@@ -313,8 +313,8 @@
 }
 
 .history-item-delete svg {
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
 }
 
 @media (hover: none) {
@@ -367,79 +367,107 @@
 }
 
 .history-confirm {
-    position: absolute;
+    position: fixed;
+    z-index: 1000;
     inset: 0;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     padding: 24px;
-    background: rgba(17, 24, 39, 0.38);
-    backdrop-filter: blur(1px);
+    background: rgba(24, 24, 35, 0.38);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
 }
 
 .history-confirm[hidden] {
-    display: none;
+    display: none !important;
 }
 
 .history-confirm-card {
-    width: 100%;
-    max-width: 280px;
-    padding: 16px;
-    border-radius: 14px;
+    display: flex;
+    box-sizing: border-box;
+    width: min(100%, 380px);
+    flex-direction: column;
+    align-items: center;
+    padding: 24px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 16px;
     background: #ffffff;
-    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+    box-shadow: 0 24px 64px rgba(31, 29, 56, 0.24), 0 3px 10px rgba(31, 29, 56, 0.08);
 }
 
-.history-confirm-title {
-    margin-bottom: 6px;
-    color: #111111;
-    font-size: 13.5px;
-    font-weight: 600;
-}
-
-.history-confirm-text {
+.history-confirm-icon {
+    display: grid;
+    width: 36px;
+    height: 36px;
     margin-bottom: 14px;
-    color: #6b7280;
-    font-size: 12px;
+    place-items: center;
+    color: #e5534b;
+}
+
+.history-confirm-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.history-confirm-card h2 {
+    margin: 0;
+    color: #252530;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    text-align: center;
+}
+
+.history-confirm-card p {
+    margin: 8px 0 0;
+    color: #777683;
+    font-size: 13px;
     line-height: 1.5;
+    text-align: center;
     overflow-wrap: anywhere;
 }
 
 .history-confirm-actions {
     display: flex;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 8px;
+    width: 100%;
+    margin-top: 22px;
 }
 
 .history-confirm-actions button {
-    padding: 7px 13px;
-    border-radius: 9px;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 8px;
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s;
+    transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.history-confirm-actions button:active {
+    transform: translateY(1px);
 }
 
 .history-confirm-cancel {
-    border: 0.5px solid rgba(0, 0, 0, 0.14);
+    border: 1px solid #e7e6ed;
     background: #ffffff;
-    color: #374151;
+    color: #565560;
 }
 
 .history-confirm-cancel:hover {
-    background: #f3f4f6;
+    background: #f8f8fa;
 }
 
 .history-confirm-delete {
-    border: none;
-    background: #dc2626;
+    border: 1px solid #bd3540;
+    background: #c2414b;
     color: #ffffff;
 }
 
 .history-confirm-delete:hover {
-    background: #b91c1c;
+    background: #a9323c;
 }
 
 .history-confirm-actions button:focus-visible {

@@ -1,9 +1,10 @@
 import { dom } from '../dom.js';
 import { state } from '../state.js';
-import { activateNavItem, toggleSidebar } from './navigation.js';
+import { activateNavItem, openView, toggleSidebar } from './navigation.js';
 import { setWebSearchMode, startNewChat } from './composer.js';
 import { openGrammarWithText } from './grammar.js';
-import { sendMessage } from './messages.js';
+import { sendMessage, loadConversation } from './messages.js';
+import { getSessions, getActiveSessionId } from '../services/chatStore.js';
 import { captureActivePage, truncateText } from '../utils/pageCapture.js';
 
 const PAGE_TEXT_LIMIT = 8000;
@@ -31,8 +32,68 @@ let activeIndex = 0;
 let filteredActions = [];
 let lastFocused = null;
 
+function relativeShort(timestamp) {
+    const value = Number(timestamp) || Date.now();
+    const diff = Math.max(0, Date.now() - value);
+    const minute = 60 * 1000;
+    const hour = 60 * minute;
+    const day = 24 * hour;
+
+    if (diff < minute) return 'Just now';
+    if (diff < hour) return `${Math.floor(diff / minute)}m ago`;
+    if (diff < day) return `${Math.floor(diff / hour)}h ago`;
+    if (diff < 7 * day) return `${Math.floor(diff / day)}d ago`;
+
+    return new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+function getHistoryActions() {
+    const activeId = getActiveSessionId();
+    const actions = [
+        {
+            id: 'nav-history',
+            group: 'History',
+            label: 'Open Chat History',
+            description: 'See, resume, or delete past conversations',
+            icon: ICONS.history,
+            keywords: 'history past chats sessions resume saved delete',
+            run: () => openView('history'),
+        },
+    ];
+
+    getSessions().slice(0, 4).forEach((session) => {
+        const count = session.messages.length;
+        const isCurrent = session.id === activeId;
+
+        actions.push({
+            id: `history-${session.id}`,
+            group: 'History',
+            label: session.title,
+            description: `${isCurrent ? 'Current conversation' : 'Resume'} · ${count} message${count === 1 ? '' : 's'} · ${relativeShort(session.updatedAt)}`,
+            icon: ICONS.chat,
+            keywords: `history resume conversation chat ${session.title}`,
+            run: () => {
+                if (state.isAiResponding) {
+                    try {
+                        state.abortController?.abort();
+                    } catch {
+                        // Best effort: let the fetch settle on its own.
+                    }
+                }
+
+                loadConversation(session.messages, { id: session.id, title: session.title });
+                activateNavItem('chat');
+                dom.inputBox?.focus();
+            },
+        });
+    });
+
+    return actions;
+}
+
 function getActions() {
     return [
+        ...getHistoryActions(),
         {
             id: 'nav-chat',
             group: 'Navigate',
@@ -41,15 +102,6 @@ function getActions() {
             icon: ICONS.chat,
             keywords: 'message talk assistant',
             run: () => activateNavItem('chat'),
-        },
-        {
-            id: 'nav-history',
-            group: 'Navigate',
-            label: 'Open Chat History',
-            description: 'Resume or clean up past conversations',
-            icon: ICONS.history,
-            keywords: 'history past chats sessions resume saved',
-            run: () => activateNavItem('history'),
         },
         {
             id: 'nav-grammar',
