@@ -767,6 +767,14 @@
     color: var(--accent);
 }
 
+.notes-icon-action.notes-delete-action:hover,
+.notes-icon-action.notes-delete-action:active,
+.notes-icon-action.notes-delete-action:focus-visible {
+    background: #fdecec;
+    color: #b91c1c;
+    outline: 0;
+}
+
 .notes-archive-action.is-active {
     background: var(--accent-soft);
     color: var(--accent);
