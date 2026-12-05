@@ -2,13 +2,6 @@ import { state } from '../state.js';
 import { sendSummaryRequest } from '../services/chatApi.js';
 
 const STORAGE_KEY = 'kali_notes';
-const STARTER_NOTE_IDS = new Set([
-    'cell-biology-review',
-    'design-sync',
-    'enzyme-lab',
-    'membrane-transport',
-    'climate-reading-list',
-]);
 
 const SOURCE_ICONS = {
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1-4a7.5 7.5 0 1 1 16-5.5z"></path></svg>',
@@ -69,7 +62,7 @@ function loadNotes() {
         if (!stored) return [];
         const parsed = JSON.parse(stored);
         if (!Array.isArray(parsed)) throw new TypeError('Saved notes must be an array');
-        return parsed.filter((note) => note && typeof note.id === 'string' && !STARTER_NOTE_IDS.has(note.id)).map((note) => ({
+        return parsed.filter((note) => note && typeof note.id === 'string').map((note) => ({
             ...note,
             title: typeof note.title === 'string' ? note.title : '',
             content: normalizeSummaryDrafts(sanitizeContent(typeof note.content === 'string' ? note.content : '')),
@@ -289,6 +282,7 @@ function renderCards() {
             renderEditor();
             renderCards();
             elements.view.classList.add('is-editor-open');
+            elements.editor.focus();
         });
         elements.cards.appendChild(card);
     });
@@ -374,9 +368,17 @@ function scheduleSave() {
     updateWordCount();
     window.clearTimeout(saveTimer);
     saveTimer = window.setTimeout(() => {
+        saveTimer = null;
         persistNotes();
         renderCards();
     }, 350);
+}
+
+function flushPendingSave() {
+    if (saveTimer === null) return;
+    window.clearTimeout(saveTimer);
+    saveTimer = null;
+    persistNotes();
 }
 
 function createNote() {
@@ -1121,6 +1123,7 @@ export function bindNotesInteractions() {
         });
     });
 
+    window.addEventListener('pagehide', flushPendingSave);
     renderFolderSelection();
     renderEditor();
     renderCards();
