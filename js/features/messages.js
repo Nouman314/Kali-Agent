@@ -417,7 +417,10 @@ function setButtonCopyFeedback(button, originalHTML) {
 
 export function copyBubbleText(button, bubble) {
     const text = bubble.dataset.rawText || bubble.textContent || '';
-    navigator.clipboard.writeText(text).catch(() => {});
+    const sources = [...bubble.querySelectorAll('.search-sources .source-chip[href]')]
+        .map((link, index) => `${index + 1}. ${link.querySelector('.source-title')?.textContent?.trim() || link.href}\n${link.href}`);
+    const copiedText = sources.length ? `${text.trim()}\n\nSources:\n${sources.join('\n')}` : text;
+    navigator.clipboard.writeText(copiedText).catch(() => {});
     const svg = button.querySelector('svg');
     if (svg) {
         setButtonCopyFeedback(button, svg.innerHTML);
