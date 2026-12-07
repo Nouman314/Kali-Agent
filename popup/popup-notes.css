@@ -340,7 +340,7 @@
     flex: 1;
     min-width: 0;
     min-height: 0;
-    grid-template-columns: 198px minmax(265px, 330px) minmax(320px, 1fr);
+    grid-template-columns: clamp(168px, 14vw, 198px) minmax(265px, 330px) minmax(320px, 1fr);
 }
 
 .notes-folders {
@@ -1213,7 +1213,7 @@
 
 @media (max-width: 1050px) {
     .notes-layout {
-        grid-template-columns: 178px minmax(235px, 290px) minmax(300px, 1fr);
+        grid-template-columns: 168px minmax(235px, 290px) minmax(300px, 1fr);
     }
 
     .notes-header {
@@ -1234,20 +1234,12 @@
 
 @media (max-width: 850px) {
     .notes-layout {
-        grid-template-columns: minmax(230px, 0.8fr) minmax(290px, 1.2fr);
-        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-columns: 150px minmax(220px, 0.85fr) minmax(0, 1.15fr);
     }
 
     .notes-folders {
-        grid-column: 1 / -1;
-        flex-direction: row;
-        align-items: center;
-        gap: 5px;
-        min-height: 56px;
-        padding: 8px 12px;
-        overflow-x: hidden;
-        border-right: 0;
-        border-bottom: 1px solid #ececf1;
+        align-items: stretch;
+        padding: 18px 8px 12px;
     }
 
     .notes-section-label,
@@ -1256,14 +1248,15 @@
     }
 
     .notes-folder {
-        justify-content: center;
-        min-height: 32px;
-        padding: 0 9px;
+        justify-content: space-between;
+        min-height: 36px;
+        padding: 0 8px;
         flex: 0 0 auto;
     }
 
     .notes-folder-name {
         gap: 6px;
+        min-width: 0;
     }
 
     .notes-folder-name svg {
