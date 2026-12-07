@@ -197,8 +197,13 @@ function beginCodingBubbleEdit(bubble, actions) {
 
     const currentText = bubble.dataset.rawText || bubble.textContent || '';
     actions.style.display = 'none';
-    bubble.textContent = '';
+    const bubbleWidth = Math.max(280, Math.ceil(bubble.getBoundingClientRect().width));
+
     bubble.classList.add('chat-bubble--editing');
+    bubble.dataset.editWidth = `${bubbleWidth}px`;
+    bubble.style.width = bubble.dataset.editWidth;
+    bubble.style.maxWidth = bubble.dataset.editWidth;
+    bubble.textContent = '';
 
     const editContainer = document.createElement('div');
     editContainer.className = 'edit-container';
@@ -222,6 +227,9 @@ function beginCodingBubbleEdit(bubble, actions) {
 
     editContainer.querySelector('.edit-btn-cancel').addEventListener('click', () => {
         bubble.classList.remove('chat-bubble--editing');
+        bubble.style.width = '';
+        bubble.style.maxWidth = '80%';
+        delete bubble.dataset.editWidth;
         bubble.textContent = currentText;
         actions.style.display = 'flex';
     });
