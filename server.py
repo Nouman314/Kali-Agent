@@ -25,6 +25,7 @@ import io
 import json
 import mimetypes
 import os
+import re
 from urllib.parse import urlparse
 from flask       import Flask, Response, request, jsonify, stream_with_context
 from flask_cors  import CORS
@@ -119,13 +120,28 @@ PAGE_ASSISTANT_TASKS = {
 }
 WEB_SEARCH_SYSTEM_INSTRUCTION = (
     "You have live web search results for this turn. Answer the user's question "
-    "using those results, and cite claims with inline Markdown links using the "
-    "exact source URLs, for example [1](https://example.com/page). Prefer recent, "
-    "primary, and authoritative sources. Never invent URLs or facts that are not "
-    "supported by the results. If the results are insufficient, conflicting, or "
-    "outdated, say so clearly. Be concise and friendly, and format the answer "
-    "with short paragraphs or bullets when helpful."
+    "using those results. Do not add bracketed citation markers or reference "
+    "numbers such as [1], [2], or [3] anywhere in your answer. If you mention a "
+    "source, link it naturally using the source name as the link text, for "
+    "example [Rockstar Games Newswire](https://example.com/page), but never "
+    "output bare numeric references. Prefer recent, primary, and authoritative "
+    "sources. Never invent URLs or facts that are not supported by the results. "
+    "If the results are insufficient, conflicting, or outdated, say so clearly. "
+    "Be concise and friendly, and format the answer with short paragraphs or "
+    "bullets when helpful."
 )
+
+CITATION_MARKER_RE = re.compile(r"[ \t]*\[\d+(?:[ \t]*,[ \t]*\d+)*\](?!\()")
+
+
+def _strip_citation_markers(text):
+    """Remove bare numeric citation markers like [1], [2][3], or [4, 5]."""
+    if not text:
+        return text
+    cleaned = CITATION_MARKER_RE.sub("", text)
+    return re.sub(r"[ \t]+([.,;:!?])", r"\1", cleaned)
+
+
 GRAMMAR_MAX_CHARS = 8000
 PAGE_TEXT_LIMIT = 20000
 MAX_ATTACHMENTS = 5
@@ -429,8 +445,6 @@ def _generate_chat_reply(
     chat_history,
     use_web_search,
     search_results,
-    image_results,
-    image_search_error,
     max_attachments=MAX_ATTACHMENTS,
 ):
     contents = [
@@ -468,11 +482,13 @@ def _generate_chat_reply(
         ),
     )
 
+    reply_text = response.text or ""
+    if use_web_search:
+        reply_text = _strip_citation_markers(reply_text)
+
     return {
-        "reply": response.text or "",
+        "reply": reply_text,
         "sources": search_results,
-        "images": image_results,
-        "image_search_error": image_search_error,
         "history_message": history_message,
     }, 200
 
@@ -508,20 +524,6 @@ def _stream_web_search_reply(
             "link": source["link"],
         })
 
-    if search_results:
-        image_status = f"Found {len(search_results)} sources. Searching for related images..."
-    else:
-        image_status = "No sources found. Searching for related images..."
-    yield _ndjson_event("status", text=image_status)
-
-    image_results = []
-    image_search_error = None
-    try:
-        image_results = _web_image_search(user_message)
-    except WebSearchError as exc:
-        image_search_error = str(exc)
-        print(f"[WARN] {image_search_error}")
-
     yield _ndjson_event("status", text="Reviewing the search results and preparing an answer...")
     try:
         payload, status = _generate_chat_reply(
@@ -532,8 +534,6 @@ def _stream_web_search_reply(
             chat_history=chat_history,
             use_web_search=True,
             search_results=search_results,
-            image_results=image_results,
-            image_search_error=image_search_error,
             max_attachments=max_attachments,
         )
         if status != 200:
@@ -606,8 +606,6 @@ def chat():
         )
 
     search_results = []
-    image_results = []
-    image_search_error = None
     if use_web_search:
         if not user_message:
             return jsonify({"error": "Web search needs a text query."}), 400
@@ -615,11 +613,6 @@ def chat():
             search_results = _web_search(user_message)
         except WebSearchError as exc:
             return jsonify({"error": str(exc), "code": exc.code}), 400
-        try:
-            image_results = _web_image_search(user_message)
-        except WebSearchError as exc:
-            image_search_error = str(exc)
-            print(f"[WARN] {image_search_error}")
         system_instruction = f"{system_instruction}\n\n{WEB_SEARCH_SYSTEM_INSTRUCTION}"
 
     try:
@@ -631,8 +624,6 @@ def chat():
             chat_history=chat_history,
             use_web_search=use_web_search,
             search_results=search_results,
-            image_results=image_results,
-            image_search_error=image_search_error,
             max_attachments=max_attachments,
         )
         return jsonify(payload), status

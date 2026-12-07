@@ -7,6 +7,7 @@ import {
     createBubbleActions,
     renderSearchSources,
     startThinkingAnimation,
+    stripCitationMarkers,
     toggleBubbleLike,
     typeText,
 } from './messages.js';
@@ -528,13 +529,14 @@ async function generateCode(request = {}) {
         if (!hasSourceOverride && dom.codingSource) dom.codingSource.value = '';
         if (!hasPromptOverride) codingSourceName = '';
 
+        const replyText = state.webSearchEnabled ? stripCitationMarkers(data.reply) : data.reply;
         codingHistory = history.slice();
         codingHistory.push(
             { role: 'user', text: typeof data.history_message === 'string' ? data.history_message : requestMessage },
-            { role: 'model', text: data.reply },
+            { role: 'model', text: replyText },
         );
-        thinkingBubble.dataset.rawText = data.reply;
-        await typeText(thinkingBubble, data.reply, CONFIG.TYPEWRITER.SPEED_MS, requestController.signal);
+        thinkingBubble.dataset.rawText = replyText;
+        await typeText(thinkingBubble, replyText, CONFIG.TYPEWRITER.SPEED_MS, requestController.signal);
         if (!requestController.signal.aborted) {
             appendGeneratedImageArtifacts(thinkingBubble, data.reply);
         }

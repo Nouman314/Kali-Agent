@@ -15,6 +15,12 @@ let chatBound = false;
 const CHAT_STORAGE_KEY = 'kali_chat_history';
 const MAX_CONTEXT_MESSAGES = 100;
 const MAX_CONTEXT_CHARS = 200000;
+const CITATION_MARKER_RE = /[ \t]*\[\d+(?:[ \t]*,[ \t]*\d+)*\](?!\()/g;
+
+export function stripCitationMarkers(text) {
+    if (typeof text !== 'string' || !text) return text;
+    return text.replace(CITATION_MARKER_RE, '').replace(/[ \t]+([.,;:!?])/g, '$1');
+}
 
 function trimConversation(messages) {
     const trimmed = messages.slice(-MAX_CONTEXT_MESSAGES);
@@ -81,12 +87,16 @@ function renderConversationMessages() {
     if (!state.messages.length) return;
 
     state.messages.forEach((message, index) => {
+        const isWebSearch = message.role === 'ai' &&
+            (message.webSearch || (Array.isArray(message.sources) && message.sources.length > 0));
+        const displayText = isWebSearch ? stripCitationMarkers(message.text) : message.text;
+        const rawText = isWebSearch ? stripCitationMarkers(message.rawText) : message.rawText;
         const bubble = appendBubble(
-            message.text,
+            displayText,
             message.role,
             true,
-            message.text,
-            message.rawText
+            displayText,
+            rawText
         );
         bubble._wrapper.dataset.conversationIndex = String(index);
 
@@ -729,84 +739,11 @@ function getMatchingSourceImage(source, images) {
     return getAllowedImageUrl(matchingImage?.image);
 }
 
-function appendSearchImages(section, sources, images, imageSearchError) {
-    const sourcePreviewUrls = new Set(
-        (Array.isArray(sources) ? sources : [])
-            .map((source) => source?.link ? getMatchingSourceImage(source, images) : '')
-            .filter(Boolean)
-    );
-    const validImages = Array.isArray(images)
-        ? images.filter((image) => {
-            const imageUrl = getAllowedImageUrl(image?.image);
-            return imageUrl && !sourcePreviewUrls.has(imageUrl);
-        })
-        : [];
-    if (!validImages.length && !imageSearchError) return;
-
-    const imageSection = document.createElement('div');
-    imageSection.className = 'search-images';
-
-    const heading = document.createElement('div');
-    heading.className = 'search-images-label';
-    heading.textContent = 'Images';
-    imageSection.appendChild(heading);
-
-    if (validImages.length) {
-        const grid = document.createElement('div');
-        grid.className = 'search-images-grid';
-
-        validImages.forEach((result) => {
-            const imageUrl = getAllowedImageUrl(result.image);
-            const imageCard = document.createElement('a');
-            imageCard.className = 'search-image-card';
-            imageCard.href = getAllowedPageUrl(result.link) || imageUrl;
-            imageCard.target = '_blank';
-            imageCard.rel = 'noopener noreferrer';
-
-            const image = document.createElement('img');
-            image.src = imageUrl;
-            image.alt = result.title || 'Search result image';
-            image.loading = 'lazy';
-            image.decoding = 'async';
-            image.referrerPolicy = 'no-referrer';
-            image.addEventListener('error', () => {
-                imageCard.remove();
-                if (!grid.childElementCount && !imageSearchError) {
-                    imageSection.remove();
-                }
-            }, { once: true });
-
-            const caption = document.createElement('span');
-            caption.className = 'search-image-caption';
-            caption.textContent = result.title || result.source || 'View image';
-
-            imageCard.appendChild(image);
-            imageCard.appendChild(caption);
-            grid.appendChild(imageCard);
-        });
-
-        imageSection.appendChild(grid);
-    }
-
-    if (imageSearchError) {
-        const error = document.createElement('div');
-        error.className = 'search-images-error';
-        error.textContent = 'Image previews are unavailable right now.';
-        imageSection.appendChild(error);
-    }
-
-    section.appendChild(imageSection);
-}
-
-export function renderSearchSources(bubble, sources, images, imageSearchError) {
-    if ((!Array.isArray(sources) || !sources.length) &&
-        (!Array.isArray(images) || !images.length) &&
-        !imageSearchError) return;
+export function renderSearchSources(bubble, sources, images) {
+    if (!Array.isArray(sources) || !sources.length) return;
 
     const section = document.createElement('div');
     section.className = 'search-sources';
-
-    appendSearchImages(section, sources, images, imageSearchError);
 
     if (Array.isArray(sources) && sources.length) {
         const label = document.createElement('div');
@@ -954,7 +891,8 @@ export async function processAiResponse({ text, attachments = [] }) {
             return false;
         }
 
-        aiBubble.dataset.rawText = data.reply || '';
+        const replyText = useWebSearch ? stripCitationMarkers(data.reply || '') : (data.reply || '');
+        aiBubble.dataset.rawText = replyText;
         const userWrapper = aiWrapper?.previousElementSibling;
         const conversationIndex = state.messages.length;
         const userDisplayText = buildUserBubbleText(text, attachments);
@@ -969,9 +907,9 @@ export async function processAiResponse({ text, attachments = [] }) {
             },
             {
                 role: 'ai',
-                text: data.reply || '',
-                rawText: data.reply || '',
-                contextText: data.reply || '',
+                text: replyText,
+                rawText: replyText,
+                contextText: replyText,
                 sources: Array.isArray(data.sources) ? data.sources : [],
                 images: Array.isArray(data.images) ? data.images : [],
                 imageSearchError: typeof data.image_search_error === 'string' ? data.image_search_error : '',
@@ -983,7 +921,7 @@ export async function processAiResponse({ text, attachments = [] }) {
         }
         persistConversation();
 
-        await typeText(aiBubble, data.reply || '', CONFIG.TYPEWRITER.SPEED_MS, state.abortController.signal);
+        await typeText(aiBubble, replyText, CONFIG.TYPEWRITER.SPEED_MS, state.abortController.signal);
         renderSearchSources(aiBubble, data.sources, data.images, data.image_search_error);
         scrollChatToBottom();
 
